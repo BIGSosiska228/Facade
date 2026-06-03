@@ -1,0 +1,73 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class VideoLoader {
+public:
+    string LoadVideo() {
+        return "VideoLoader: Видео загружено\n";
+    }
+
+    string CheckVideo() {
+        return "VideoLoader: Видео проверено\n";
+    }
+};
+
+class VideoEncoder {
+public:
+    string StartEncoding() {
+        return "VideoEncoder: Кодирование начато\n";
+    }
+
+    string FinishEncoding() {
+        return "VideoEncoder: Кодирование завершено\n";
+    }
+};
+
+class VideoFacade {
+private:
+    VideoLoader* loader;
+    VideoEncoder* encoder;
+
+public:
+    VideoFacade(
+        VideoLoader* loader = nullptr,
+        VideoEncoder* encoder = nullptr)
+    {
+        this->loader = loader ? loader : new VideoLoader();
+        this->encoder = encoder ? encoder : new VideoEncoder();
+    }
+
+    ~VideoFacade() {
+        delete loader;
+        delete encoder;
+    }
+
+    string ConvertVideo() {
+        string result;
+
+        result += "Запуск обработки видео:\n";
+        result += loader->LoadVideo();
+        result += loader->CheckVideo();
+
+        result += "Запуск кодирования:\n";
+        result += encoder->StartEncoding();
+        result += encoder->FinishEncoding();
+
+        return result;
+    }
+};
+
+int main() {
+    VideoLoader* loader = new VideoLoader();
+    VideoEncoder* encoder = new VideoEncoder();
+
+    VideoFacade* facade = new VideoFacade(loader, encoder);
+
+    cout << facade->ConvertVideo();
+
+    delete facade;
+
+    return 0;
+}
